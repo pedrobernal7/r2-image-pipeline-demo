@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>R2 image pipeline demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>R2 image pipeline</h1>
+      <p>Upload a photo to a private R2 bucket. The upload event queues a job, and a Worker crops it, converts it to WebP and publishes three files to a public bucket.</p>
+    </header>
+
+    <form id="form">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.heic,image/jpeg,image/png,image/webp,image/heic" required>
+        <strong id="file-name">Choose an image or drop it here</strong>
+        <span id="file-info">JPG, PNG, WebP or HEIC, up to 10 MB</span>
+      </label>
+      <div class="row">
+        <label class="code">Access code
+          <input type="password" id="code" autocomplete="off" required>
+        </label>
+        <button id="submit">Upload and process</button>
+      </div>
+    </form>
+
+    <p id="message" role="status" aria-live="polite" hidden></p>
+
+    <section id="results" hidden>
+      <div class="compare">
+        <figure>
+          <figcaption><b>Original</b> <span id="source-info"></span></figcaption>
+          <div class="frame" id="source-frame"></div>
+        </figure>
+        <figure>
+          <figcaption><b>Processed</b> <span id="main-info"></span></figcaption>
+          <div class="frame" id="main-frame"></div>
+        </figure>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>File</th><th>Dimensions</th><th>Size</th><th>vs. original</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>Files are deleted after 24 hours. Processed files are public to anyone with the link, so please don't upload private photos.</footer>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

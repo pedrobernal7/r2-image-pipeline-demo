@@ -1,0 +1,32 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "image-demo-processor",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "images": { "binding": "IMAGES" },
+  "r2_buckets": [
+    { "binding": "UPLOADS", "bucket_name": "demo-uploads" },
+    { "binding": "PROCESSED", "bucket_name": "demo-processed" }
+  ],
+  "queues": {
+    // Lets the consumer send unrecoverable files straight to the DLQ.
+    "producers": [{ "binding": "DLQ", "queue": "image-jobs-dlq" }],
+    "consumers": [
+      {
+        "queue": "image-jobs",
+        "max_batch_size": 5,
+        "max_batch_timeout": 1,
+        "max_retries": 3,
+        "dead_letter_queue": "image-jobs-dlq"
+      },
+      { "queue": "image-jobs-dlq", "max_batch_size": 10, "max_batch_timeout": 1 }
+    ]
+  },
+  // DEMO ONLY: the hourly sweep deletes everything older than RETENTION_HOURS
+  // from BOTH buckets. Set it to "0" to keep files.
+  "triggers": { "crons": ["0 * * * *"] },
+  "vars": { "RETENTION_HOURS": "24" }
+}

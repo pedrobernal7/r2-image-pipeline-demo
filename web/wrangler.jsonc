@@ -1,0 +1,22 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "image-demo-web",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "image-demo.lodgelies.com", "custom_domain": true }],
+  "assets": { "directory": "./public" },
+  "r2_buckets": [
+    { "binding": "UPLOADS", "bucket_name": "demo-uploads" },
+    { "binding": "PROCESSED", "bucket_name": "demo-processed" }
+  ],
+  "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "IpLimiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["IpLimiter"] }],
+  "vars": {
+    "PUBLIC_BASE_URL": "https://image-demo-cdn.lodgelies.com",
+    "UPLOADS_PER_DAY": "10"
+  }
+  // Secret: ACCESS_CODE (npx wrangler secret put ACCESS_CODE)
+}
